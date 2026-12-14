@@ -1498,6 +1498,9 @@ function TabiyaApp() {
                 setGames(compacted);
                 if (needsCompact)
                     saveStored("tabiya-games", compacted);
+                // Sample games: skip the first two moves, which aren't worth drilling.
+                if (compacted.every((g) => String(g.id).startsWith("sample-")))
+                    setMinMove(3);
             }
             else {
                 // New visitors start with no games; the samples are opt-in.
