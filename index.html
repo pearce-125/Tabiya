@@ -23,14 +23,35 @@ img, svg { max-width: 100%; }
   .tb-mobile-only { display: inline-block; }
 }
 </style>
+<!-- ============ ANALYTICS (PostHog) ============
+  Add ?notrack to the URL once on each of your own devices to exclude yourself.
+-->
+<script>
+!function(t,e){var o,n,p,r;e.__SV||(window.posthog && window.posthog.__loaded)||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}p||((p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",p.onerror=function(){p=null},(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r));var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],Object.defineProperty(u,"toString",{configurable:!0,enumerable:!0,writable:!0,value:function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e}}),Object.defineProperty(u.people,"toString",{configurable:!0,enumerable:!0,writable:!0,value:function(){return u.toString(1)+".people (stub)"}}),o="Fd Ld Nd jd zd Wd init Cv Tv mv bv Av Th $v Rv vv Nv jv qv Bv zv Hv capture qu getExtension Mv ko Sv xv calculateEventProperties Gv Jv register register_once register_for_session unregister unregister_for_session Kv pv Zv getFeatureFlag getFeatureFlagPayload getFeatureFlagResult getAllFeatureFlags isFeatureEnabled reloadFeatureFlags updateFlags updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures on onFeatureFlags onSurveysLoaded onSessionId getSurveys getActiveMatchingSurveys onActiveMatchingSurveysChanged renderSurvey displaySurvey cancelPendingSurvey canRenderSurvey canRenderSurveyAsync gv Yv identify setPersonProperties unsetPersonProperties group resetGroups setPersonPropertiesForFlags resetPersonPropertiesForFlags setGroupPropertiesForFlags resetGroupPropertiesForFlags reset Xv shutdown setIdentity clearIdentity get_distinct_id getGroups get_session_id get_session_replay_url alias set_config startSessionRecording stopSessionRecording sessionRecordingStarted captureException addExceptionStep captureLog startExceptionAutocapture stopExceptionAutocapture loadToolbar get_property getSessionProperty Wv Fv createPersonProfile setInternalOrTestUser Vv Qd Gd opt_in_capturing opt_out_capturing Jd has_opted_in_capturing has_opted_out_capturing get_explicit_consent_status is_capturing clear_opt_in_out_capturing tf Ov debug Mh ul getPageViewId captureTraceFeedback captureTraceMetric uv".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
+
+if (window.posthog && window.posthog.init) {
+  posthog.init('phc_r3Cb3CxGC9gvDebRTxqfUvryDzRY273cuJPuQqmC6QUc', {
+    api_host: 'https://us.i.posthog.com',
+    defaults: '2026-08-30',
+    person_profiles: 'identified_only',
+    capture_pageview: true,
+    autocapture: false,               // only the events Tabiya sends on purpose
+    disable_session_recording: true,  // never record the screen (game names, opponents)
+    persistence: 'localStorage'
+  });
+  if (/[?&]notrack\b/.test(location.search)) posthog.opt_out_capturing();
+}
+</script>
 </head>
 <body>
 <div id="root"></div>
-<footer style="text-align: center; padding: 18px 16px 28px; font-family: Georgia, 'Iowan Old Style', serif; font-size: 12px; color: #7a7896;">© 2026 Alex Pearce · Tabiya</footer>
+<footer style="text-align: center; padding: 18px 16px 28px; font-family: Georgia, 'Iowan Old Style', serif; font-size: 12px; color: #7a7896;">© 2026 Tabiya<br>Anonymous usage stats only. Your games never leave your browser.</footer>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
 <script>
 "use strict";
+// Send an analytics event if PostHog is set up; otherwise do nothing.
+function track(event, props) { try { if (window.posthog && window.posthog.capture) window.posthog.capture(event, props || {}); } catch (e) { } }
 const { useState, useEffect, useMemo, useCallback, useRef } = React;
 function mkIcon(paths) {
     return function Icon({ size = 24, color = "currentColor", fill = "none", style }) {
@@ -1323,6 +1344,14 @@ function QuizSession({ initialPositions, engineStatus, engineMoves, requestEngin
         return () => window.removeEventListener("keydown", onKey);
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [revealed, attempt, key, waitingForEngine, engineMoves]);
+    const completedRef = useRef(false);
+    useEffect(() => {
+        if (!current && order.length > 0 && !completedRef.current) {
+            completedRef.current = true;
+            track("quiz_completed", { score, total: order.length, missed: missed.length });
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [current]);
     if (!current) {
         return (React.createElement("div", { style: { textAlign: "center", padding: "40px 20px" } },
             React.createElement("h2", { style: { fontFamily: displayFont, fontSize: 28, color: C.gold, margin: "0 0 8px" } },
@@ -1446,6 +1475,7 @@ function TabiyaApp() {
     const [showPgnHelp, setShowPgnHelp] = useState(false);
     const [appendImport, setAppendImport] = useState(false);
     const { status: engineStatus, analyze } = useStockfish();
+    useEffect(() => { if (engineStatus === "unavailable") track("engine_unavailable", { reason: String(window.__tabiyaEngineError || "") }); }, [engineStatus]);
     useEffect(() => {
         (async () => {
             const storedGames = await loadStored("tabiya-games", null);
@@ -1615,6 +1645,7 @@ function TabiyaApp() {
                 setNoteDraft("");
         }
         else {
+            track("position_starred");
             next = { ...bestMoves, [key]: { san: mv.san, from: mv.from, to: mv.to, label: mv.san, note: "" } };
             if (key === selectedKey)
                 setNoteDraft("");
@@ -1640,6 +1671,7 @@ function TabiyaApp() {
         setGames(next);
         if (!(await saveStored("tabiya-games", next)))
             setImportMsg(SAVE_FAIL_MSG);
+        track("game_pasted");
         setPgnDraft("");
         setNameDraft("");
         setShowImport(false);
@@ -1656,6 +1688,7 @@ function TabiyaApp() {
         const text = await file.text();
         const parsed = splitPgnGames(text);
         if (parsed.length === 0) {
+            track("import_failed");
             setImportMsg("Couldn't find any games in that file. Make sure it's a .pgn file with standard [Event]/[White]/[Black] tags — the raw export from Lichess or Chess.com, not a screenshot or a reformatted copy.");
             return;
         }
@@ -1709,6 +1742,7 @@ function TabiyaApp() {
             (notYoursCount ? ` ${notYoursCount} game${notYoursCount === 1 ? "" : "s"} didn't include you and ${notYoursCount === 1 ? "was" : "were"} left out.` : "") +
             ` Showing positions you've reached at least 3 times (change it with the "seen" filter).` +
             (saved ? "" : " " + SAVE_FAIL_MSG));
+        track("games_imported", { games: next.length, added: addedCount, append: appendImport, hero_detected: !!hero, not_yours: notYoursCount, saved });
         setShowImport(false);
         e.target.value = "";
     }
@@ -1720,6 +1754,7 @@ function TabiyaApp() {
         setEngineMoves({});
     }
     async function resetToSamples() {
+        track("samples_loaded");
         const seeded = SAMPLE_PGNS.map((g, i) => ({ id: `sample-${i}-${Date.now()}`, name: g.name, pgn: g.pgn }));
         setGames(seeded);
         await saveStored("tabiya-games", seeded);
@@ -1749,6 +1784,7 @@ function TabiyaApp() {
             setCustomError(e.message || "Couldn't parse that position.");
             return;
         }
+        track("custom_position_added", { input: customInputMode });
         const id = `${Date.now()}`;
         const entry = { id, name: customName.trim() || `Custom position ${customPositions.length + 1}`, board, castling: state.castling, epTarget: state.epTarget, sideToMove: state.turn };
         const next = [...customPositions, entry];
@@ -1768,6 +1804,7 @@ function TabiyaApp() {
     }
     function startCustomQuiz() {
         const asEntries = customPositions.map((cp) => [`custom:${cp.id}`, customMap.get(`custom:${cp.id}`)]);
+        track("quiz_started", { type: "custom", positions: asEntries.length });
         setQuizPositions(shuffleArray(asEntries));
         setQuizRunId((n) => n + 1);
         setMode("quiz");
@@ -1777,6 +1814,7 @@ function TabiyaApp() {
             return;
         const data = positionMap.get(key) || customMap.get(key);
         const label = data ? sanFor(data, att.from, att.to) : `${squareName(att.from)}–${squareName(att.to)}`;
+        track("position_starred");
         const next = { ...bestMoves, [key]: { san: label, from: att.from, to: att.to, label, note: "" } };
         setBestMoves(next);
         saveStored("tabiya-bestmoves", next);
@@ -1834,6 +1872,7 @@ function TabiyaApp() {
             .sort((a, b) => b.w - a.w)
             .slice(0, size)
             .map((x) => x.entry);
+        track("quiz_started", { type: "recurring", positions: weighted.length, sort: sortMode, strict: strictGrading });
         setQuizPositions(shuffleArray(weighted));
         setQuizRunId((n) => n + 1);
         setMode("quiz");
@@ -1845,6 +1884,7 @@ function TabiyaApp() {
         });
         if (missedKeys.length === 0)
             return;
+        track("quiz_started", { type: "missed", positions: Math.min(10, missedKeys.length) });
         setQuizPositions(shuffleArray(missedKeys).slice(0, 10));
         setQuizRunId((n) => n + 1);
         setMode("quiz");
