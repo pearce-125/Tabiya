@@ -1577,8 +1577,7 @@ function TabiyaApp() {
                 // Sample games: skip the first two moves, which aren't worth drilling.
                 if (compacted.every((g) => String(g.id).startsWith("sample-")))
                     setMinMove(3);
-                else
-                    setView("app"); // returning users with their own games skip the home page
+
             }
             else {
                 // New visitors start with no games; the samples are opt-in.
