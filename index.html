@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Tabiya — Chess Position Trainer</title>
+<title>Tabiya: Guess the Grandmaster’s Move</title>
 <meta name="apple-mobile-web-app-title" content="Tabiya">
 <link rel="icon" type="image/png" href="tabiya-icon-club.png">
 <link rel="apple-touch-icon" href="tabiya-icon-club.png">
@@ -1421,7 +1421,7 @@ function SavePrompt({ gm, daily }) {
             ? "In Chrome, tap the \u22ee menu, then \u201cAdd to Home screen.\u201d If you opened this inside another app, open it in Chrome first."
             : `Press ${/Mac/.test(ua) ? "\u2318" : "Ctrl+"}D to bookmark this page.`;
     return (React.createElement("div", { style: { maxWidth: 420, margin: "28px auto 0", background: C.panelAlt, border: `1px solid ${C.border}`, borderRadius: 8, padding: "16px 16px 14px" } },
-        React.createElement("div", { style: { fontFamily: displayFont, fontSize: 17, fontWeight: 700, color: C.ivory } }, daily ? "There\u2019s a new daily tomorrow" : gm ? "Try another grandmaster tomorrow?" : "Want to practice again tomorrow?"),
+        React.createElement("div", { style: { fontFamily: displayFont, fontSize: 17, fontWeight: 700, color: C.ivory } }, daily ? "There\u2019s a new quiz tomorrow" : gm ? "Try another grandmaster tomorrow?" : "Want to practice again tomorrow?"),
         React.createElement("p", { style: { fontSize: 13, color: C.ivoryDim, margin: "4px 0 12px" } }, "Save Tabiya so you can find it again."),
         React.createElement("div", { style: { display: "flex", gap: 8, flexWrap: "wrap" } },
             React.createElement("button", { onClick: send, style: btn }, status === "copied" ? "Link copied" : canShare ? "Send me the link" : "Copy link"),
@@ -2134,7 +2134,6 @@ function TabiyaApp() {
             React.createElement(QuizSession, { key: quizRunId, initialPositions: quizPositions, engineStatus: engineStatus, engineMoves: engineMoves, requestEngineMove: requestEngineMove, bestMoves: bestMoves, onExit: () => setMode("browse"), onRetryMissed: retryMissed, onRecord: recordDrillResult, onComplete: finishQuiz, quizType: quizType, strictGrading: strictGrading }))) : view === "home" ? ((() => {
             const day = localDay();
             const done = dailyResult && dailyResult.day === day ? dailyResult : null;
-            const dateLabel = new Date().toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
             const hasGames = games.length > 0 && !games.every((g) => String(g.id).startsWith("sample-"));
             const card = { background: C.panel, border: `1px solid ${C.borderLight}`, borderRadius: 10, marginBottom: 18, overflow: "hidden", boxShadow: "0 4px 14px rgba(70,55,25,0.08)" };
             const h2 = { fontFamily: displayFont, fontSize: 24, fontWeight: 700, color: C.ivory, margin: 0, lineHeight: 1.2 };
@@ -2143,31 +2142,21 @@ function TabiyaApp() {
             return (React.createElement("div", { style: { maxWidth: 560, margin: "0 auto" } },
                 React.createElement("header", { style: { textAlign: "center", marginBottom: 20 } },
                     React.createElement("div", { style: { height: 42, display: "flex", justifyContent: "center" } }, React.createElement(Piece, { type: "N", color: "b", size: 46 })),
-                    React.createElement("h1", { style: { fontFamily: displayFont, fontSize: 38, fontWeight: 700, color: C.gold, margin: "0 0 4px", paddingLeft: "0.2em", lineHeight: 1.1, letterSpacing: "0.2em" } }, "TABIYA"),
-                    React.createElement("p", { style: { color: C.ivoryDim, fontSize: 16, margin: 0 } }, "Think like the masters.")),
+                    React.createElement("h1", { style: { fontFamily: displayFont, fontSize: 38, fontWeight: 700, color: C.gold, margin: "0 0 4px", paddingLeft: "0.2em", lineHeight: 1.1, letterSpacing: "0.2em" } }, "TABIYA")),
                 React.createElement("section", { style: card },
                     React.createElement("img", { src: HERO_IMG, width: 1120, height: 616, alt: "Painting of a crowded Paris chess club watching two men play at a table", style: { display: "block", width: "100%", height: "auto", aspectRatio: "2 / 1", objectFit: "cover", objectPosition: "50% 60%" } }),
-                    React.createElement("div", { style: { fontSize: 11.5, color: C.ivoryDim, padding: "7px 20px 0", fontStyle: "italic" } }, "Staunton vs. Saint-Amant, 1843, by Jean-Henri Marlet"),
                     React.createElement("div", { style: { padding: "14px 20px 18px" } },
-                        React.createElement("div", { style: { fontSize: 13, fontWeight: 600, color: C.goldBright, marginBottom: 4 } }, `The daily challenge \u00b7 ${dateLabel}`),
-                        React.createElement("h2", { style: { ...h2, fontSize: 28 } }, "Play like a grandmaster"),
-                        React.createElement("p", { style: { fontSize: 15, color: C.ivoryDim, lineHeight: 1.5, margin: "6px 0 14px" } }, done ? `You scored ${done.score}/${done.total} today. New positions tomorrow.` : "Ten positions. Two minutes. Can you find their moves?"),
-                        React.createElement("button", { onClick: startDaily, style: done ? outline : solid }, done ? "Play today\u2019s again" : "Begin the daily \u2192"),
-                        React.createElement("p", { style: { textAlign: "center", fontSize: 13, color: C.ivoryDim, margin: "10px 0 0" } }, "Free \u00b7 No account \u00b7 No ads"))),
+                        React.createElement("h2", { style: { ...h2, fontSize: 25, textAlign: "center" } }, "Can you guess a grandmaster\u2019s next move?"),
+                        React.createElement("p", { style: { fontSize: 15, color: C.ivoryDim, lineHeight: 1.5, margin: "8px 0 16px", textAlign: "center" } }, done ? `You scored ${done.score}/${done.total} today. New positions tomorrow.` : "Learn to play like a grandmaster with opening positions drawn from 10,000+ games."),
+                        React.createElement("button", { onClick: startDaily, style: done ? outline : solid }, done ? "Play today\u2019s again" : "Play today\u2019s quiz \u2192"))),
                 React.createElement("section", { style: { ...card, padding: "18px 20px 12px" } },
-                    React.createElement("h2", { style: { ...h2, marginBottom: 4 } }, "Choose your grandmaster"),
-                    GMS.map((g, i) => {
-                        const tried = (gmData[g.id] || []).filter(([k]) => drillStats[k]);
-                        const progress = tried.length ? ` \u00b7 matched ${tried.filter(([k]) => drillStats[k].streak > 0).length} of ${tried.length}` : "";
-                        return React.createElement("button", { key: g.id, onClick: () => startGmQuiz(g.id), style: { display: "flex", alignItems: "center", justifyContent: "space-between", width: "100%", textAlign: "left", background: "transparent", border: "none", borderBottom: i < GMS.length - 1 ? `1px solid ${C.border}` : "none", padding: "13px 2px", cursor: "pointer", color: C.ivory } },
-                            React.createElement("span", null,
-                                React.createElement("span", { style: { display: "block", fontFamily: displayFont, fontSize: 18, fontWeight: 700 } }, g.full),
-                                React.createElement("span", { style: { display: "block", fontSize: 13, color: C.ivoryDim, marginTop: 1 } }, `${g.note}${progress}`)),
-                            React.createElement(ChevronRightIcon, { size: 18, color: C.goldBright }));
-                    })),
+                    React.createElement("h2", { style: { ...h2, marginBottom: 4, textAlign: "center" } }, "Choose your grandmaster"),
+                    GMS.map((g, i) => (React.createElement("button", { key: g.id, onClick: () => startGmQuiz(g.id), style: { display: "block", position: "relative", width: "100%", textAlign: "center", background: "transparent", border: "none", borderBottom: i < GMS.length - 1 ? `1px solid ${C.border}` : "none", padding: "15px 28px", cursor: "pointer", color: C.ivory, fontFamily: displayFont, fontSize: 18, fontWeight: 700 } },
+                        g.full,
+                        React.createElement("span", { style: { position: "absolute", right: 2, top: 0, bottom: 0, display: "flex", alignItems: "center" } }, React.createElement(ChevronRightIcon, { size: 18, color: C.goldBright })))))),
                 React.createElement("section", { style: { ...card, padding: "18px 20px 16px" } },
-                    React.createElement("h2", { style: h2 }, "Your own openings"),
-                    React.createElement("p", { style: { fontSize: 15, color: C.ivoryDim, lineHeight: 1.5, margin: "6px 0 14px" } }, "Load your games and practice the positions you reach most."),
+                    React.createElement("h2", { style: { ...h2, textAlign: "center" } }, "Your own openings"),
+                    React.createElement("p", { style: { fontSize: 15, color: C.ivoryDim, lineHeight: 1.5, margin: "6px 0 14px", textAlign: "center" } }, "Load your games and practice the positions you reach most."),
                     hasGames && (React.createElement("button", { onClick: () => setView("app"), style: { ...solid, marginBottom: 8 } }, `Continue with your ${games.length} games \u2192`)),
                     React.createElement("label", { style: outline },
                         hasGames ? "Load a new PGN file" : "Load your games (PGN file)",
@@ -2182,6 +2171,7 @@ function TabiyaApp() {
                         "on the desktop site, open Games \u2192 All, select up to 50 games and click the download icon. Load each batch; Tabiya can add batches together.",
                         React.createElement("br", null),
                         "Your games stay in your browser. Nothing is uploaded."))),
+                React.createElement("p", { style: { textAlign: "center", fontSize: 14, color: C.ivoryDim, margin: "0 0 6px" } }, "Free \u00b7 No account \u00b7 No ads"),
                 React.createElement("p", { style: { textAlign: "center", fontSize: 12, color: C.ivoryDim, margin: 0, lineHeight: 1.5 } }, "Based on public online games (no bullet). Not affiliated with the players.")));
         })()) : (React.createElement(React.Fragment, null,
             React.createElement("div", { style: { maxWidth: 1080, margin: "0 auto 20px" } },
